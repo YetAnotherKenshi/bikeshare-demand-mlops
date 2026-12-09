@@ -1,0 +1,12 @@
+**
+!Dockerfile
+!requirements.txt
+!app/
+!app/**
+!model/
+!model/ridge.json
+!analytics/
+!analytics/**
+**/__pycache__/
+analytics/target/
+analytics/logs/

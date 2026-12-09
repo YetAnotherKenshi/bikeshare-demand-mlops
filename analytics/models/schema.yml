@@ -1,0 +1,14 @@
+version: 2
+sources:
+  - name: app
+    schema: public
+    tables:
+      - name: forecasts
+models:
+  - name: hourly_demand
+    description: "Средний прогноз по часу, типу дня и погоде. Вес каждого сценария одинаков."
+    columns:
+      - name: hour
+        tests: [not_null]
+      - name: avg_rentals
+        tests: [not_null]

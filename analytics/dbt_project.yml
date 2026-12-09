@@ -1,0 +1,8 @@
+name: bikeshare
+version: '1.0.0'
+config-version: 2
+profile: bikeshare
+model-paths: ["models"]
+models:
+  bikeshare:
+    +materialized: table

@@ -1,0 +1,12 @@
+bikeshare:
+  target: local
+  outputs:
+    local:
+      type: postgres
+      host: db
+      port: 5432
+      user: bike
+      password: "{{ env_var('PGPASSWORD') }}"
+      dbname: bikeshare
+      schema: analytics
+      threads: 1

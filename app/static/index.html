@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Прогноз спроса</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/assets/style.css" />
+    <script defer src="/assets/app.js"></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="wrap top">
+        <nav class="tabs" aria-label="Разделы">
+          <a href="#overview" aria-current="location">Обзор</a>
+          <a href="#history">История</a>
+        </nav>
+        <a class="api-link" href="/docs"
+          >API <span aria-hidden="true">↗</span></a
+        >
+      </div>
+    </header>
+    <main class="wrap" id="overview">
+      <h1 class="intro">Прогноз спроса</h1>
+      <section
+        class="summary"
+        id="summary"
+        aria-label="Показатели выбранного сценария"
+        hidden
+      >
+        <div class="metric metric-total">
+          <h2>Суточный спрос</h2>
+          <p><strong id="total">—</strong><span>поездок</span></p>
+        </div>
+        <div class="metric">
+          <h2>Пиковый спрос</h2>
+          <p><strong id="peak">—</strong><span>поездок/ч</span></p>
+          <span id="peak-hour" class="time-chip" hidden></span>
+        </div>
+        <div class="metric">
+          <h2>Средний спрос</h2>
+          <p><strong id="average">—</strong><span>поездок/ч</span></p>
+        </div>
+      </section>
+      <div class="workspace">
+        <section class="plot-panel" aria-labelledby="profile-title">
+          <div class="panel-head">
+            <h2 id="profile-title">Спрос по часам</h2>
+            <div
+              class="view-switch"
+              role="group"
+              aria-label="Вид прогноза"
+              hidden
+              id="view-switch"
+            >
+              <button
+                type="button"
+                id="graph-button"
+                aria-pressed="true"
+                aria-controls="graph-view"
+              >
+                График
+              </button>
+              <button
+                type="button"
+                id="table-button"
+                aria-pressed="false"
+                aria-controls="table-view"
+              >
+                Таблица
+              </button>
+            </div>
+          </div>
+          <div id="empty" class="plot-empty">
+            <strong>Пока нет прогноза</strong>
+            <p>Задайте условия дня и нажмите «Рассчитать прогноз».</p>
+          </div>
+          <div id="output" hidden>
+            <div id="graph-view">
+              <div class="plot-meta">
+                <span>Поездки за час</span>
+                <span class="legend"
+                  ><span class="curve-key">Прогноз</span
+                  ><span class="mean-key">Среднее</span></span
+                >
+              </div>
+              <div class="plot">
+                <div class="y-axis" id="y-axis" aria-hidden="true"></div>
+                <div class="plot-field">
+                  <div class="plot-grid" aria-hidden="true">
+                    <i></i><i></i><i></i><i></i><i></i>
+                  </div>
+                  <canvas id="curve" aria-hidden="true"></canvas>
+                  <div
+                    class="mean-rule"
+                    id="mean-rule"
+                    aria-hidden="true"
+                  ></div>
+                  <div
+                    id="chart"
+                    class="chart"
+                    role="group"
+                    aria-label="Прогноз по часам. Стрелки вправо и влево выбирают час."
+                  ></div>
+                  <div id="readout" class="readout" aria-hidden="true" hidden></div>
+                </div>
+                <div class="x-axis" aria-hidden="true">
+                  <span>00</span><span>04</span><span>08</span><span>12</span
+                  ><span>16</span><span>20</span><span>23</span>
+                </div>
+              </div>
+            </div>
+            <div
+              id="table-view"
+              class="hour-table"
+              hidden
+              tabindex="0"
+              aria-label="Почасовые значения"
+            >
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Начало часа</th>
+                    <th scope="col">Поездки</th>
+                  </tr>
+                </thead>
+                <tbody id="hours"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+        <section
+          class="form-panel panel"
+          id="conditions"
+          aria-labelledby="conditions-title"
+        >
+          <div class="panel-head">
+            <h2 id="conditions-title">Условия дня</h2>
+          </div>
+          <form id="scenario">
+            <label class="field" for="scenario-date">Дата сценария</label>
+            <input
+              id="scenario-date"
+              name="scenario_date"
+              type="date"
+              value="2012-10-05"
+              required
+            />
+            <div class="field-row">
+              <div>
+                <label class="field" for="weather">Погода</label
+                ><select name="weather" id="weather">
+                  <option value="1">Ясно</option>
+                  <option value="2">Дымка</option>
+                  <option value="3">Дождь или снег</option>
+                  <option value="4">Сильная непогода</option>
+                </select>
+              </div>
+              <div>
+                <label class="field" for="temp">Температура</label>
+                <div class="with-unit">
+                  <input
+                    id="temp"
+                    name="temp_c"
+                    type="number"
+                    step="0.1"
+                    min="-8"
+                    max="39"
+                    value="18"
+                    aria-label="Температура, градусы Цельсия"
+                    required
+                  /><span aria-hidden="true">°C</span>
+                </div>
+              </div>
+            </div>
+            <label class="holiday" for="holiday"
+              >Официальный праздник<input
+                name="holiday"
+                id="holiday"
+                type="checkbox"
+                role="switch"
+            /></label>
+            <p class="form-note">Погода и температура заданы на все 24 часа.</p>
+            <button type="submit" class="primary">
+              Рассчитать прогноз<span aria-hidden="true">→</span>
+            </button>
+            <p id="status" role="status"></p>
+          </form>
+        </section>
+      </div>
+      <section
+        id="history"
+        class="history panel"
+        aria-labelledby="history-title"
+      >
+        <div class="panel-head">
+          <h2 id="history-title">История расчётов</h2>
+          <div class="filter">
+            <label for="filter">Погода</label
+            ><select id="filter">
+              <option value="">Любая</option>
+              <option value="1">Ясно</option>
+              <option value="2">Дымка</option>
+              <option value="3">Осадки</option>
+              <option value="4">Непогода</option>
+            </select>
+          </div>
+        </div>
+        <div class="history-labels history-grid" aria-hidden="true">
+          <span>Дата сценария</span><span>Погода</span><span>Температура</span
+          ><span>Пиковый час</span><span>Поездки за сутки</span><span></span>
+        </div>
+        <div id="history-list" aria-live="polite"></div>
+      </section>
+    </main>
+  </body>
+</html>

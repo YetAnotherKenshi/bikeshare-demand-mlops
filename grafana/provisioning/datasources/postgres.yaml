@@ -1,0 +1,16 @@
+apiVersion: 1
+datasources:
+  - name: BikeShare
+    uid: bike_postgres
+    type: postgres
+    access: proxy
+    url: db:5432
+    user: dashboard
+    secureJsonData:
+      password: dashboard_demo
+    jsonData:
+      database: bikeshare
+      sslmode: disable
+      postgresVersion: 1600
+    isDefault: true
+    editable: false
